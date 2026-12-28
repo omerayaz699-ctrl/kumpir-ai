@@ -1,8 +1,8 @@
-
+ 
 export default async (req) => {
   if (req.method !== "POST") {
     return new Response(
-      JSON.stringify({ error: "Sadece POST isteği kabul edilir." }),
+      JSON.stringify({ error: "Sadece POST kabul edilir." }),
       { status: 405, headers: { "Content-Type": "application/json" } }
     );
   }
@@ -18,16 +18,14 @@ export default async (req) => {
       );
     }
 
-    const apiKey =
-      globalThis.Netlify?.env?.get("GEMINI_API_KEY") ||
-      process.env.GEMINI_API_KEY;
+    const apiKey = Netlify.env.get("GEMINI_API_KEY");
 
     if (!apiKey) {
-      throw new Error("API anahtarı bulunamadı.");
+      throw new Error("GEMINI_API_KEY bulunamadı.");
     }
 
     const response = await fetch(
-      https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
       {
         method: "POST",
         headers: {
@@ -35,9 +33,7 @@ export default async (req) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{ text: message }]
-          }]
+          contents: [{ parts: [{ text: message }] }]
         })
       }
     );
@@ -45,16 +41,12 @@ export default async (req) => {
     const data = await response.json();
 
     if (!response.ok) {
-      return new Response(
-        JSON.stringify({ error: "Gemini API hatası.", details: data.error?.message }),
-        { status: 502, headers: { "Content-Type": "application/json" } }
-      );
+      throw new Error(data.error?.message || "Gemini API hatası.");
     }
 
-    const answer =
-      data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("") || "Yanıt alınamadı.";
+    const answer = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("") || "Yanıt alınamadı.";
 
     return new Response(
       JSON.stringify({ answer }),
@@ -63,8 +55,9 @@ export default async (req) => {
 
   } catch (error) {
     return new Response(
-      JSON.stringify({ error: error.message || "Sunucu hatası." }),
+      JSON.stringify({ error: error.message }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
 };
+
