@@ -80,6 +80,8 @@ async function send() {
 
   try {
     const response = await fetch('/.netlify/functions/chat', {
+      console.log("HTTP durum:", response.status);
+console.log("Yanıt türü:", response.headers.get("content-type"));
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: text })
