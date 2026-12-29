@@ -15,7 +15,7 @@ export default async (req) => {
     const body = await req.json();
     const message = body.message;
 
-    if (!message || typeof message !== "string") {
+    if (typeof message !== "string" || !message.trim()) {
       return new Response(
         JSON.stringify({ error: "Mesaj boş olamaz." }),
         { status: 400, headers }
@@ -29,7 +29,7 @@ export default async (req) => {
     }
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
         method: "POST",
         headers: {
