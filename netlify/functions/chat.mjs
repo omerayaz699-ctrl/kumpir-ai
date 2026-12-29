@@ -38,7 +38,15 @@ export default async (req) => {
       }
     );
 
-    const data = await response.json();
+    const data = await response.text();
+console.log("Gemini yanıtı:", data);
+
+let json;
+try {
+  json = JSON.parse(data);
+} catch {
+  throw new Error("Gemini JSON yerine HTML döndürdü: " + data.slice(0, 200));
+}
 
     if (!response.ok) {
       throw new Error(data.error?.message || "Gemini API hatası.");
