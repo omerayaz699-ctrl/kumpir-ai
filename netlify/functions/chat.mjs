@@ -15,7 +15,7 @@ export default async (req) => {
     const body = await req.json();
     const message = body.message;
 
-    if (typeof message !== "string" || !message.trim()) {
+    if (!message || typeof message !== "string") {
       return new Response(
         JSON.stringify({ error: "Mesaj boş olamaz." }),
         { status: 400, headers }
@@ -29,7 +29,7 @@ export default async (req) => {
     }
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
         method: "POST",
         headers: {
@@ -37,39 +37,35 @@ export default async (req) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: message }]
-            }
-          ]
+          contents: [{
+            parts: [{ text: message }]
+          }]
         })
       }
     );
 
     const raw = await response.text();
-    let json;
+    let data;
 
     try {
-      json = JSON.parse(raw);
+      data = JSON.parse(raw);
     } catch {
-      throw new Error(
-        "Geçersiz Gemini yanıtı: " + raw.slice(0, 200)
-      );
+      throw new Error("Gemini geçersiz yanıt gönderdi: " + raw.slice(0, 200));
     }
 
     if (!response.ok) {
       throw new Error(
         "Gemini API (" + response.status + "): " +
-        (json.error?.message || raw.slice(0, 300))
+        (data.error?.message || "Bilinmeyen hata")
       );
     }
 
-    const answer = json.candidates?.[0]?.content?.parts
+    const answer = data.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
-      .join("") || "Yanıt alınamadı.";
+      .join("");
 
     return new Response(
-      JSON.stringify({ answer }),
+      JSON.stringify({ answer: answer || "Yanıt alınamadı." }),
       { status: 200, headers }
     );
 
