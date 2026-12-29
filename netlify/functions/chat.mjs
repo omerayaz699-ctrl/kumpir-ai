@@ -49,7 +49,8 @@ try {
 }
 
     if (!response.ok) {
-      throw new Error(data.error?.message || "Gemini API hatası.");
+  throw new Error("Gemini API hatası: " + JSON.stringify(json));
+}
     }
 
     const answer = data.candidates?.[0]?.content?.parts
